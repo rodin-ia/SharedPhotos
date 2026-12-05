@@ -77,3 +77,10 @@ Not built in this environment. XML resources parse successfully. An attempted Gr
 - Added a cyan focus outline and amber pressed state for remote-control navigation.
 - Kept the existing DLNA thumbnail loading behavior; folder cards can still use their first-photo preview, with a folder marker overlaid.
 - Increased the default grid column width to 210dp and preview height to 145dp.
+
+## Follow-up fix: DLNA device activation and launcher artwork
+
+- The grid card root was focusable but explicitly non-clickable. It is now clickable as well, so D-pad center/Enter activation can be dispatched consistently by GridView.
+- Replaced all `mipmap/ic_launcher.png` density variants (the manifest's actual `android:icon` source), as well as legacy drawable launcher variants.
+- Replaced `drawable-nodpi/ic_banner.png`, which is the separate Android TV Leanback launcher artwork referenced by `android:banner`.
+- This fixes resource wiring and the card's activation configuration; runtime verification on the target TV is still required.

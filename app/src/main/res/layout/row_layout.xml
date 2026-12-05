@@ -6,7 +6,7 @@
     android:padding="7dp"
     android:background="@drawable/tv_card_selector"
     android:focusable="true"
-    android:clickable="false"
+    android:clickable="true"
     android:descendantFocusability="blocksDescendants">
 
     <FrameLayout
