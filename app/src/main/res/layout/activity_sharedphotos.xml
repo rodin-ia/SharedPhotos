@@ -42,7 +42,7 @@
         android:layout_height="match_parent"
         android:layout_below="@id/navigation_header"
         android:nextFocusUp="@id/action_up"
-        android:columnWidth="150dp"
+        android:columnWidth="210dp"
         android:numColumns="auto_fit"
         android:verticalSpacing="5dp"
         android:horizontalSpacing="5dp"

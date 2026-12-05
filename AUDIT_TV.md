@@ -67,3 +67,13 @@ Still to verify on a physical Android TV: focus transitions with different remot
 ## Build status
 
 Not built in this environment. XML resources parse successfully. An attempted Gradle build could not start because the wrapper needs to download Gradle 6.1.1 from `services.gradle.org`, which is unreachable in this environment. The repository uses Android Gradle Plugin `4.0.1`, `compileSdkVersion 30`, and old dependencies; a current Android Studio/SDK build should be attempted after the first functional UI pass, with dependency and Gradle modernization handled as a separate change to keep failures diagnosable.
+
+
+## TV visual pass and app branding
+
+- Replaced the launcher icon with a custom photo-gallery / network-sharing mark; added density-specific mipmap assets.
+- Updated the Android TV banner to match the new icon.
+- Redesigned grid cells as dark cards with larger landscape previews, readable two-line labels, and a folder badge.
+- Added a cyan focus outline and amber pressed state for remote-control navigation.
+- Kept the existing DLNA thumbnail loading behavior; folder cards can still use their first-photo preview, with a folder marker overlaid.
+- Increased the default grid column width to 210dp and preview height to 145dp.

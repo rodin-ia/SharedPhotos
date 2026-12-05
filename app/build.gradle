@@ -17,8 +17,8 @@ android {
         applicationId 'com.rodinia.sharedphotos'
         minSdkVersion 17
         targetSdkVersion 30
-        versionCode 7
-        versionName '1.5'
+        versionCode 8
+        versionName '1.6'
     }
     buildTypes {
         release {

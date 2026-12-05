@@ -20,4 +20,6 @@
 
     <string name="pref_thumbnail_size">Thumbnail size</string>
     <string name="pref_thumbnail_size_default">1.0</string>
+    <string name="thumbnail_content_description">Preview</string>
+    <string name="folder_content_description">Folder</string>
 </resources>

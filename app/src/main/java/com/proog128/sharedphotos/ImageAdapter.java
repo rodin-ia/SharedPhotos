@@ -82,6 +82,7 @@ public class ImageAdapter extends BaseAdapter {
     public View getView(int position, View convertView, ViewGroup parent) {
         ThumbnailView image;
         TextView text;
+        View folderBadge;
         Item item = items_.get(position);
         if (convertView == null) {
             convertView = inflater_.inflate(R.layout.row_layout, null);
@@ -89,6 +90,7 @@ public class ImageAdapter extends BaseAdapter {
 
         image = (ThumbnailView) convertView.findViewById(R.id.image);
         text = (TextView) convertView.findViewById(R.id.text);
+        folderBadge = convertView.findViewById(R.id.folder_badge);
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context_);
         float size = Float.parseFloat(prefs.getString(SettingsActivity.KEY_PREF_THUMBNAIL_SIZE, "1.0"));
@@ -96,13 +98,14 @@ public class ImageAdapter extends BaseAdapter {
 
         if(image.item_ != item) {
             image.lazySetItem(item);
+        }
 
-            if (!item.getPath().isFile()) {
-                text.setVisibility(View.VISIBLE);
-                text.setText(item.getPath().getLastElementName());
-            } else {
-                text.setVisibility(View.GONE);
-            }
+        // Keep names visible for both folders and photos. The small badge makes
+        // collection thumbnails immediately distinguishable on a TV screen.
+        text.setVisibility(View.VISIBLE);
+        text.setText(item.getPath().getLastElementName());
+        if (folderBadge != null) {
+            folderBadge.setVisibility(item.getPath().isFile() ? View.GONE : View.VISIBLE);
         }
 
         return convertView;
