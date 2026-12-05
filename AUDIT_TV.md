@@ -36,12 +36,19 @@ These are deliberately conservative changes. They preserve the existing Java/Cli
 
 The current `PathLoader(ignoreCollections=true)` only filters folder entries from one directory listing. It does **not** recursively walk child folders. Therefore it is not sufficient to implement a true “all photos from all folders” flat gallery. A real flat mode needs a recursive indexer with cancellation, progress reporting, duplicate handling, and bounded memory/cache use. The initial TV design should keep folders enabled by default; flat mode should be added only as a separate, explicit feature.
 
+## Phase 1 — reliable TV navigation: current implementation
+
+- Kept the `GridView` adapter attached while refreshing directory contents and added a visible TV selector.
+- Persisted per-directory GridView state through Activity recreation.
+- Added a breadcrumb line (`Devices › server › folder`) and an explicit Up button. The button is hidden at the devices root; D-pad Up from the grid can move focus to it.
+- Added explicit re-selection of the just-opened image when returning from `SlideshowActivity`.
+- Kept the original DLNA and slideshow implementation unchanged.
+
+Still to verify on a physical Android TV: focus transitions with different remotes, restoration after long-running slideshow, and behavior with empty/large directories or a disconnected DLNA server.
+
 ## Recommended implementation sequence
 
-### Phase 1 — reliable TV navigation
-- Make D-pad focus visible and deterministic.
-- Preserve exact directory, scroll offset, selected item, and focus after opening a photo and pressing Back.
-- Add a breadcrumb/path header and a clear Up/Back action.
+### Remaining Phase 1 work
 - Ensure left/right in the photo viewer stays within the current directory.
 - Test empty folders, slow DLNA servers, disconnects, and large directories.
 
@@ -59,4 +66,4 @@ The current `PathLoader(ignoreCollections=true)` only filters folder entries fro
 
 ## Build status
 
-Not built in this environment. The repository uses Android Gradle Plugin `4.0.1`, `compileSdkVersion 30`, and old dependencies; a current Android Studio/SDK build should be attempted after the first functional UI pass, with dependency and Gradle modernization handled as a separate change to keep failures diagnosable.
+Not built in this environment. XML resources parse successfully. An attempted Gradle build could not start because the wrapper needs to download Gradle 6.1.1 from `services.gradle.org`, which is unreachable in this environment. The repository uses Android Gradle Plugin `4.0.1`, `compileSdkVersion 30`, and old dependencies; a current Android Studio/SDK build should be attempted after the first functional UI pass, with dependency and Gradle modernization handled as a separate change to keep failures diagnosable.

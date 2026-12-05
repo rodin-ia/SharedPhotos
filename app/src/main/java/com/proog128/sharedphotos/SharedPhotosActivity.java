@@ -20,6 +20,7 @@ import android.view.Window;
 import android.webkit.WebView;
 import android.widget.AdapterView;
 import android.widget.GridView;
+import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -40,6 +41,10 @@ public class SharedPhotosActivity extends AppCompatActivity implements LoaderMan
     private GridView gridView_;
     private ImageAdapter adapter_;
     private ProgressBar progress_;
+    private TextView breadcrumb_;
+    private Button upButton_;
+    private int slideshowPosition_ = -1;
+    private boolean returningFromSlideshow_ = false;
 
     private CachedFilesystemFactory fsFactory_;
     private IFilesystemService fsService_;
@@ -66,10 +71,21 @@ public class SharedPhotosActivity extends AppCompatActivity implements LoaderMan
         adapter_ = new ImageAdapter(getApplicationContext());
 
         progress_ = (ProgressBar) findViewById(R.id.progress);
+        breadcrumb_ = (TextView) findViewById(R.id.breadcrumb);
+        upButton_ = (Button) findViewById(R.id.action_up);
+        if (upButton_ != null) {
+            upButton_.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    navigateUp();
+                }
+            });
+        }
 
         gridView_.setAdapter(adapter_);
 
         gridView_.setOnItemClickListener(this);
+        updateBreadcrumb();
 
         if(savedInstanceState != null) {
             Object path = savedInstanceState.getSerializable("path");
@@ -118,6 +134,22 @@ public class SharedPhotosActivity extends AppCompatActivity implements LoaderMan
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
         float size = Float.parseFloat(prefs.getString(SettingsActivity.KEY_PREF_THUMBNAIL_SIZE, "1.0"));
         gridView_.setColumnWidth((int) (getApplicationContext().getResources().getDimension(R.dimen.width) * size));
+
+        // The slideshow is a separate Activity. Re-select the image when returning
+        // so the TV remote remains anchored on the item that was just viewed.
+        if (returningFromSlideshow_ && slideshowPosition_ >= 0) {
+            final int position = slideshowPosition_;
+            gridView_.post(new Runnable() {
+                @Override
+                public void run() {
+                    if (position < adapter_.getCount()) {
+                        gridView_.setSelection(position);
+                        gridView_.requestFocus();
+                    }
+                    returningFromSlideshow_ = false;
+                }
+            });
+        }
     }
 
     @Override
@@ -203,6 +235,8 @@ public class SharedPhotosActivity extends AppCompatActivity implements LoaderMan
             adapter_.addAll(data.paths, data.parent, fs_);
             currentPath_ = data.parent;
 
+            updateBreadcrumb();
+
             if(currentPath_ != null && !currentPath_.getLastElementName().isEmpty()) {
                 setTitle(currentPath_.getLastElementName());
             } else {
@@ -213,6 +247,7 @@ public class SharedPhotosActivity extends AppCompatActivity implements LoaderMan
             toast.show();
 
             currentPath_ = fs_.getRootPath();
+            updateBreadcrumb();
             adapter_.clear();
 
             Bundle b = new Bundle();
@@ -235,6 +270,7 @@ public class SharedPhotosActivity extends AppCompatActivity implements LoaderMan
     @Override
     public void onLoaderReset(Loader<LoaderResult> loader) {
         setTitle(R.string.title_activity_sharedphotos_devices);
+        updateBreadcrumb();
 
         adapter_.clear();
     }
@@ -261,6 +297,8 @@ public class SharedPhotosActivity extends AppCompatActivity implements LoaderMan
         IPath target = currentPath_.concat(path);
 
         if(target.isFile()) {
+            slideshowPosition_ = position;
+            returningFromSlideshow_ = true;
             Intent intent = new Intent(this, SlideshowActivity.class);
             intent.putExtra("path", target);
             startActivity(intent);
@@ -274,6 +312,50 @@ public class SharedPhotosActivity extends AppCompatActivity implements LoaderMan
         }
     }
 
+    private void navigateUp() {
+        if (currentPath_ == null || fs_ == null || currentPath_.equals(fs_.getRootPath())) {
+            return;
+        }
+
+        IPath target = currentPath_.getParent();
+        Bundle b = new Bundle();
+        b.putSerializable("path", target);
+        getLoaderManager().restartLoader(0, b, this);
+    }
+
+    private void updateBreadcrumb() {
+        if (breadcrumb_ == null) {
+            return;
+        }
+
+        if (currentPath_ == null || currentPath_.getLength() == 0) {
+            breadcrumb_.setText(R.string.title_activity_sharedphotos_devices);
+        } else {
+            java.util.LinkedList<String> names = new java.util.LinkedList<String>();
+            IPath path = currentPath_;
+            while (path != null && path.getLength() > 0) {
+                String name = path.getLastElementName();
+                if (name != null && !name.isEmpty()) {
+                    names.addFirst(name);
+                }
+                path = path.getParent();
+            }
+
+            StringBuilder text = new StringBuilder(getString(R.string.title_activity_sharedphotos_devices));
+            for (String name : names) {
+                text.append("  ›  ").append(name);
+            }
+            breadcrumb_.setText(text.toString());
+        }
+
+        if (upButton_ != null) {
+            boolean canGoUp = fs_ != null && currentPath_ != null &&
+                    !currentPath_.equals(fs_.getRootPath());
+            upButton_.setVisibility(canGoUp ? View.VISIBLE : View.GONE);
+            upButton_.setEnabled(canGoUp);
+        }
+    }
+
     @Override
     public void onBackPressed() {
         if(currentPath_ == null ||
@@ -282,17 +364,13 @@ public class SharedPhotosActivity extends AppCompatActivity implements LoaderMan
             return;
         }
 
-        IPath target = currentPath_.getParent();
-
-        Bundle b = new Bundle();
-        b.putSerializable("path", target);
-        getLoaderManager().restartLoader(0, b, this);
+        navigateUp();
     }
 
     private void setTitle(String title) {
         if (isTV) {
             TextView t = (TextView) findViewById(R.id.title);
-            t.setText(title);
+            t.setText(R.string.title_activity_sharedphotos);
         } else {
             getSupportActionBar().setTitle(title);
         }
