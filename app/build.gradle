@@ -14,7 +14,7 @@ android {
     compileSdkVersion 30
     buildToolsVersion '30.0.2'
     defaultConfig {
-        applicationId 'com.proog128.sharedphotos'
+        applicationId 'com.rodinia.sharedphotos'
         minSdkVersion 17
         targetSdkVersion 30
         versionCode 7
