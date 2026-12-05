@@ -31,7 +31,11 @@
             android:verticalSpacing="5dp"
             android:horizontalSpacing="5dp"
             android:stretchMode="columnWidth"
-            android:gravity="center"/>
+            android:gravity="center"
+            android:listSelector="@drawable/tv_grid_selector"
+            android:drawSelectorOnTop="true"
+            android:focusable="true"
+            android:focusableInTouchMode="true"/>
 
         <ProgressBar
             android:id="@+id/progress"

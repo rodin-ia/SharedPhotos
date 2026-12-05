@@ -44,6 +44,12 @@ public class ImageAdapter extends BaseAdapter {
     }
 
     public void clear() {
+        // Stop outstanding thumbnail requests before dropping the old directory.
+        // Otherwise a quick sequence of folder changes can keep work queued for
+        // items that are no longer visible.
+        for (Item item : items_) {
+            item.getThumbnailLoader().cancel();
+        }
         items_.clear();
         notifyDataSetChanged();
     }

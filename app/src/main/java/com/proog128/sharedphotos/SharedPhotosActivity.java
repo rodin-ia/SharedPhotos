@@ -76,6 +76,16 @@ public class SharedPhotosActivity extends AppCompatActivity implements LoaderMan
             if (path != null) {
                 currentPath_ = (IPath) path;
             }
+
+            Bundle savedGridStates = savedInstanceState.getBundle("grid_states");
+            if (savedGridStates != null) {
+                for (String key : savedGridStates.keySet()) {
+                    Parcelable state = savedGridStates.getParcelable(key);
+                    if (state != null) {
+                        state_.put(key, state);
+                    }
+                }
+            }
         }
 
         try {
@@ -113,6 +123,16 @@ public class SharedPhotosActivity extends AppCompatActivity implements LoaderMan
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         outState.putSerializable("path", currentPath_);
+
+        if (currentPath_ != null && gridView_ != null) {
+            state_.put(currentPath_.toString(), gridView_.onSaveInstanceState());
+        }
+
+        Bundle savedGridStates = new Bundle();
+        for (Map.Entry<String, Parcelable> entry : state_.entrySet()) {
+            savedGridStates.putParcelable(entry.getKey(), entry.getValue());
+        }
+        outState.putBundle("grid_states", savedGridStates);
 
         super.onSaveInstanceState(outState);
     }
@@ -172,9 +192,9 @@ public class SharedPhotosActivity extends AppCompatActivity implements LoaderMan
 
     @Override
     public void onLoadFinished(Loader<LoaderResult> loader, LoaderResult data) {
-        gridView_.setAdapter(null); // Reset adapter to scroll to the top (scrollTo() does not work)
+        // Keep the adapter attached. Detaching it resets GridView's D-pad selection
+        // and focus, which makes navigation on Android TV unpredictable.
         adapter_.clear();
-        gridView_.setAdapter(adapter_);
 
         gridView_.setEnabled(true);
         progress_.setVisibility(View.GONE);
@@ -200,10 +220,16 @@ public class SharedPhotosActivity extends AppCompatActivity implements LoaderMan
             getLoaderManager().restartLoader(0, b, this);
         }
 
-        if(state_.get(currentPath_.toString()) != null) {
-            gridView_.onRestoreInstanceState(state_.get(currentPath_.toString()));
+        Parcelable savedState = state_.get(currentPath_.toString());
+        if (savedState != null) {
+            gridView_.onRestoreInstanceState(savedState);
             state_.remove(currentPath_.toString());
+        } else if (adapter_.getCount() > 0) {
+            // New folders should always start at the first item.
+            gridView_.setSelection(0);
         }
+
+        gridView_.requestFocus();
     }
 
     @Override
